@@ -49,9 +49,8 @@ def api(method: str, path: str, payload: dict | None = None) -> object:
     # value can never turn this into a file:// or internal request.
     # The explicit default context verifies certificates and the
     # hostname (the audit rule only warns about pre-3.4.3 defaults).
-    conn = http.client.HTTPSConnection(  # nosemgrep: python.lang.security.audit.httpsconnection-detected -- fixed api.github.com host, explicit ssl.create_default_context() verifies cert + hostname
-        "api.github.com", timeout=30, context=ssl.create_default_context()
-    )
+    # nosemgrep: python.lang.security.audit.httpsconnection-detected -- audited: fixed api.github.com host, explicit ssl.create_default_context() verifies cert + hostname
+    conn = http.client.HTTPSConnection("api.github.com", timeout=30, context=ssl.create_default_context())  # nosemgrep: python.lang.security.audit.httpsconnection-detected
     try:
         conn.request(
             method,
