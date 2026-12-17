@@ -35,7 +35,14 @@ import tools.jackson.databind.JsonNode;
  *       release of it) or empty (newest stable long-term-support series).</li>
  *   <li>The API lists {@code http://} URLs. They are rewritten to HTTPS and pinned to the
  *       {@code archive} mirror, because the default redirect goes to a geo-selected third-party
- *       mirror that no allowlist can know in advance. The checksum comes from the API either way.</li>
+ *       mirror that no allowlist can know in advance. The checksum comes from the API either way.
+ *       Since November 2026 {@code archive.mariadb.org} itself redirects every file to
+ *       {@code hasky.mariadb.org}, so that host is allowlisted as the archive's redirect target.</li>
+ *   <li>Only the server archive itself counts ({@code mariadb-<release>-winx64.zip} /
+ *       {@code mariadb-<release>-linux-systemd-x86_64.tar.gz}). The API also lists plugin
+ *       archives such as {@code mariadb-plugin-tidesdb-...-linux-systemd-x86_64.tar.gz} ahead of
+ *       the server archive; picking the first Linux tar.gz would download a plugin instead of
+ *       the server.</li>
  *   <li>The API offers sha1, sha256 and sha512; the strongest one is used.</li>
  * </ul>
  */
@@ -47,7 +54,8 @@ public final class MariaDbProvider implements ArtifactProvider {
     static final String API = "https://downloads.mariadb.org/rest-api/mariadb/";
     static final String MIRROR_QUERY = "mirror=archive";
 
-    private static final HostAllowlist HOSTS = HostAllowlist.of("downloads.mariadb.org", "archive.mariadb.org");
+    private static final HostAllowlist HOSTS = HostAllowlist.of("downloads.mariadb.org", "archive.mariadb.org",
+            "hasky.mariadb.org");
     private static final Pattern SERIES = Pattern.compile("\\d{1,3}\\.\\d{1,3}");
     private static final Pattern RELEASE = Pattern.compile("\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}");
 
@@ -125,12 +133,17 @@ public final class MariaDbProvider implements ArtifactProvider {
 
         boolean matches(ReleaseFile file) {
             String name = file.name().toLowerCase(Locale.ROOT);
-            if (name.contains("debug") || !"x86_64".equalsIgnoreCase(file.cpu())) {
+            if (!"x86_64".equalsIgnoreCase(file.cpu())) {
                 return false;
             }
+            // The exact server archive name. A plain ".tar.gz"/".zip" suffix also matches the
+            // plugin archives (mariadb-plugin-...) and the debug symbols the API lists, and the
+            // plugins come first in the file list.
             return switch (this) {
-                case WINDOWS_ZIP -> "windows".equalsIgnoreCase(file.os()) && name.endsWith(".zip");
-                case LINUX_TAR_GZ -> "linux".equalsIgnoreCase(file.os()) && name.endsWith(".tar.gz");
+                case WINDOWS_ZIP -> "windows".equalsIgnoreCase(file.os())
+                        && name.matches("mariadb-\\d+\\.\\d+\\.\\d+-winx64\\.zip");
+                case LINUX_TAR_GZ -> "linux".equalsIgnoreCase(file.os())
+                        && name.matches("mariadb-\\d+\\.\\d+\\.\\d+-linux-systemd-x86_64\\.tar\\.gz");
             };
         }
     }

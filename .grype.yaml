@@ -15,3 +15,25 @@ ignore:
     package:
       name: guava
       version: 32.1.2-jre
+  - vulnerability: CVE-2026-150246
+    reason: >-
+      shadow-utils (login/passwd 1:4.13+dfsg1-4ubuntu3.2) in the Temurin noble base image.
+      The flaw needs a privileged service that passes an attacker-controlled string to
+      usermod (AccountsService on desktops); this image has no AccountsService, runs as
+      uid 1000 with a nologin shell, and only runs useradd/groupadd once at build time
+      with fixed arguments. Ubuntu fixed it in 1:4.13+dfsg1-4ubuntu3.4 (USN-9867-1), but
+      no Temurin rebuild carries that yet. Remove this entry once the pinned Temurin
+      digest ships login/passwd 1:4.13+dfsg1-4ubuntu3.4 or newer. Same reason in
+      .trivyignore.yaml.
+    package:
+      name: login
+      version: 1:4.13+dfsg1-4ubuntu3.2
+  - vulnerability: CVE-2026-150246
+    reason: >-
+      Same as the login entry above: shadow-utils in the Temurin noble base image, no
+      AccountsService or other privileged usermod caller in this image, fixed upstream
+      in 1:4.13+dfsg1-4ubuntu3.4 (USN-9867-1) but not yet in a Temurin rebuild. Remove
+      once the pinned digest carries the fixed package. Same reason in .trivyignore.yaml.
+    package:
+      name: passwd
+      version: 1:4.13+dfsg1-4ubuntu3.2
