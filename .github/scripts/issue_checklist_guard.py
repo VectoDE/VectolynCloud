@@ -23,8 +23,7 @@ import json
 import os
 import re
 import sys
-import urllib.error
-import urllib.request
+import http.client
 
 CHECKBOX = re.compile(r"^[ \t]*[-*+][ \t]*\[[ ]\][ \t]*(.*)$", re.MULTILINE)
 FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.MULTILINE | re.DOTALL)
@@ -41,19 +40,34 @@ def open_checkboxes(body: str | None) -> list[str]:
 def api(method: str, path: str, payload: dict | None = None) -> object:
     token = os.environ["GH_TOKEN"]
     repo = os.environ["GITHUB_REPOSITORY"]
-    req = urllib.request.Request(
-        f"https://api.github.com/repos/{repo}{path}",
-        method=method,
-        data=json.dumps(payload).encode() if payload is not None else None,
-        headers={
-            "Accept": "application/vnd.github+json",
-            "Authorization": f"Bearer {token}",
-            "X-GitHub-Api-Version": "2022-11-28",
-            "Content-Type": "application/json",
-        },
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+        raise ValueError(f"unexpected GITHUB_REPOSITORY: {repo!r}")
+    if not path.startswith("/") or "://" in path:
+        raise ValueError(f"unexpected API path: {path!r}")
+    # Fixed host: no dynamic URL reaches a generic opener, so a stray
+    # value can never turn this into a file:// or internal request.
+    conn = http.client.HTTPSConnection("api.github.com", timeout=30)
+    try:
+        conn.request(
+            method,
+            f"/repos/{repo}{path}",
+            body=json.dumps(payload).encode() if payload is not None else None,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {token}",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "Content-Type": "application/json",
+                "User-Agent": "issue-checklist-guard",
+            },
+        )
+        resp = conn.getresponse()
         raw = resp.read()
+    finally:
+        conn.close()
+    if resp.status >= 400:
+        raise RuntimeError(
+            f"GitHub API error {resp.status}: {raw.decode(errors='replace')[:500]}"
+        )
     return json.loads(raw) if raw else {}
 
 
@@ -123,7 +137,6 @@ if __name__ == "__main__":
             {"event": mode_event, "audit": mode_audit,
              "self-test": self_test}[mode]()
         )
-    except urllib.error.HTTPError as err:  # surface API errors, fail the job
-        print(f"GitHub API error {err.code}: {err.read().decode()[:500]}",
-              file=sys.stderr)
+    except (RuntimeError, ValueError) as err:  # surface API errors, fail the job
+        print(str(err), file=sys.stderr)
         raise SystemExit(1) from err
