@@ -1,0 +1,107 @@
+# Deletes only branches that are provably merged: a merged pull request in
+# this repository had the branch as its head and the branch tip is still
+# exactly that pull request's head commit. Protected branches, the default
+# branch and branches used by open pull requests are always kept. Run it
+# manually with dry_run enabled (the default) to only list candidates.
+name: Branch Cleanup
+
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: "43 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only list provably merged branches, delete nothing"
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: branch-cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Delete provably merged branches
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Delete provably merged branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import urllib.parse
+
+          repo = os.environ["REPO"]
+          default_branch = os.environ["DEFAULT_BRANCH"]
+          dry_run = os.environ["DRY_RUN"].lower() == "true"
+
+
+          def api(path, method="GET"):
+              result = subprocess.run(
+                  ["gh", "api", "--method", method, path],
+                  check=True, capture_output=True, text=True,
+              )
+              return json.loads(result.stdout) if result.stdout.strip() else None
+
+
+          def api_pages(path):
+              result = subprocess.run(
+                  ["gh", "api", "--paginate", "--slurp", path],
+                  check=True, capture_output=True, text=True,
+              )
+              pages = json.loads(result.stdout)
+              return [item for page in pages for item in page]
+
+
+          branches = api_pages(f"repos/{repo}/branches?per_page=100")
+          open_prs = api_pages(f"repos/{repo}/pulls?state=open&per_page=100")
+          closed_prs = api_pages(f"repos/{repo}/pulls?state=closed&per_page=100")
+
+          open_heads = {
+              pr["head"]["ref"]
+              for pr in open_prs
+              if pr["head"]["repo"] and pr["head"]["repo"]["full_name"] == repo
+          }
+          merged_heads = {}
+          for pr in closed_prs:
+              head = pr["head"]
+              if pr["merged_at"] and head["repo"] and head["repo"]["full_name"] == repo:
+                  merged_heads.setdefault(head["ref"], set()).add(head["sha"])
+
+          deleted = 0
+          kept = 0
+          for branch in branches:
+              name = branch["name"]
+              sha = branch["commit"]["sha"]
+              if (
+                  name == default_branch
+                  or branch["protected"]
+                  or name in open_heads
+                  or sha not in merged_heads.get(name, set())
+              ):
+                  kept += 1
+                  continue
+              if dry_run:
+                  print(f"would delete {name} ({sha})")
+              else:
+                  encoded = urllib.parse.quote(name, safe="")
+                  api(f"repos/{repo}/git/refs/heads/{encoded}", method="DELETE")
+                  print(f"deleted {name} ({sha})")
+              deleted += 1
+
+          print(f"dry_run={dry_run} deleted={deleted} kept={kept}")
+          PY
