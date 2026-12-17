@@ -19,11 +19,12 @@ beyond checkout, no secrets beyond the built-in token.
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
+import ssl
 import sys
-import http.client
 
 CHECKBOX = re.compile(r"^[ \t]*[-*+][ \t]*\[[ ]\][ \t]*(.*)$", re.MULTILINE)
 FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.MULTILINE | re.DOTALL)
@@ -46,7 +47,11 @@ def api(method: str, path: str, payload: dict | None = None) -> object:
         raise ValueError(f"unexpected API path: {path!r}")
     # Fixed host: no dynamic URL reaches a generic opener, so a stray
     # value can never turn this into a file:// or internal request.
-    conn = http.client.HTTPSConnection("api.github.com", timeout=30)
+    # The explicit default context verifies certificates and the
+    # hostname (the audit rule only warns about pre-3.4.3 defaults).
+    conn = http.client.HTTPSConnection(  # nosemgrep: python.lang.security.audit.httpsconnection-detected -- fixed api.github.com host, explicit ssl.create_default_context() verifies cert + hostname
+        "api.github.com", timeout=30, context=ssl.create_default_context()
+    )
     try:
         conn.request(
             method,
