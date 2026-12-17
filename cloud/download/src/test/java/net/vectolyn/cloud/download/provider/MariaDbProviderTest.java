@@ -48,6 +48,22 @@ class MariaDbProviderTest {
     }
 
     @Test
+    void pluginArchivesListedBeforeTheServerAreNotPicked() throws Exception {
+        // The live API lists mariadb-plugin-...-linux-systemd-x86_64.tar.gz ahead of the server
+        // archive (the fixtures carry such an entry first); the server archive must win.
+        ResolvedArtifact artifact = new MariaDbProvider(FakeTransport.client(transport()))
+                .resolve(ArtifactRequest.of("mariadb").withVersion("11.8").withSystem(LINUX));
+        assertEquals("mariadb-11.8.9-linux-systemd-x86_64.tar.gz", artifact.fileName());
+    }
+
+    @Test
+    void archiveRedirectTargetIsAllowlisted() {
+        // archive.mariadb.org redirects every file to hasky.mariadb.org since November 2026.
+        assertTrue(new MariaDbProvider(FakeTransport.client(new FakeTransport())).allowedHosts()
+                .permits(URI.create("https://hasky.mariadb.org/mariadb-11.8.9/bintar-linux-systemd-x86_64/x.tar.gz")));
+    }
+
+    @Test
     void newestLtsSeriesWithoutVersion() throws Exception {
         ResolvedArtifact artifact = new MariaDbProvider(FakeTransport.client(new FakeTransport()
                 .okResource(API, "mariadb-series.json")
