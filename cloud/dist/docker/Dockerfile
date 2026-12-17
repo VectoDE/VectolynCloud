@@ -18,10 +18,12 @@
 # The pinned digests below contain JAVA_VERSION=jdk-25.0.5.1+2 on linux/amd64 and linux/arm64
 # (verified against the Docker Hub image config on 2026-12-17). That is the out-of-band Temurin
 # release fixing CVE-2026-114938 in 25.0.5+8; do not downgrade below it (see issue #376).
+# These digests are the 2026-12-16 rebuild of the same Temurin release; they carry the Ubuntu
+# glibc fix for CVE-2026-136270 (libc6 2.39-0ubuntu8.13) that the previous digests lacked.
 
 # ---------------------------------------------------------------------------------------------
 # Stage 1: build VectolynCloud.jar from source.
-FROM eclipse-temurin:25-jdk-noble@sha256:4ddc1a8bdaf283421df5487411aff10b797ccf1e06a339041005114c8f489b5c AS build
+FROM eclipse-temurin:25-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210 AS build
 WORKDIR /src
 COPY . .
 # --no-daemon: one build, no background process left in the layer.
@@ -35,7 +37,7 @@ COPY --from=build /VectolynCloud.jar /VectolynCloud.jar
 
 # ---------------------------------------------------------------------------------------------
 # Stage 3: runtime.
-FROM eclipse-temurin:25-jre-noble@sha256:f3dd0838e69b881cc382237d5901e74ae3705b1056ad964b2e0e523b174fef99 AS runtime
+FROM eclipse-temurin:25-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e AS runtime
 
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="VectolynCloud" \
