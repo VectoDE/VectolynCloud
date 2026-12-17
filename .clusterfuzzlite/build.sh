@@ -16,7 +16,7 @@ cd "$SRC/VectolynCloud"
 
 # Only annotations (cloud.config.model.Language); same version and checksum as
 # gradle/verification-metadata.xml.
-curl -fsSL -o "$JACKSON_ANNOTATIONS" \
+curl --retry 5 --retry-all-errors -fsSL -o "$JACKSON_ANNOTATIONS" \
   "https://repo1.maven.org/maven2/com/fasterxml/jackson/core/jackson-annotations/2.22/$JACKSON_ANNOTATIONS"
 echo "$JACKSON_ANNOTATIONS_SHA256  $JACKSON_ANNOTATIONS" | sha256sum -c -
 
