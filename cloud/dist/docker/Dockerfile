@@ -14,6 +14,10 @@
 # Base images are pinned by digest (OpenSSF Scorecard, Pinned-Dependencies); Dependabot updates
 # them. Both are Eclipse Temurin on Ubuntu 24.04 (glibc), so the managed MariaDB mode works on
 # x86_64. On arm64 the cloud falls back to H2 for managed mode (see docs/cloud/database.md).
+#
+# The pinned digests below contain JAVA_VERSION=jdk-25.0.5.1+2 on linux/amd64 and linux/arm64
+# (verified against the Docker Hub image config on 2026-12-17). That is the out-of-band Temurin
+# release fixing CVE-2026-114938 in 25.0.5+8; do not downgrade below it (see issue #376).
 
 # ---------------------------------------------------------------------------------------------
 # Stage 1: build VectolynCloud.jar from source.
