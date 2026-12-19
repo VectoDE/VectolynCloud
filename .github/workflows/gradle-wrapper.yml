@@ -50,7 +50,7 @@ jobs:
       # services.gradle.org). The distribution itself is pinned by distributionSha256Sum in
       # gradle/wrapper/gradle-wrapper.properties.
       - name: Validate wrapper checksum
-        uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - name: Check wrapper properties
         run: |
