@@ -14,10 +14,14 @@
 # Base images are pinned by digest (OpenSSF Scorecard, Pinned-Dependencies); Dependabot updates
 # them. Both are Eclipse Temurin on Ubuntu 24.04 (glibc), so the managed MariaDB mode works on
 # x86_64. On arm64 the cloud falls back to H2 for managed mode (see docs/cloud/database.md).
+#
+# The pinned digests below contain JAVA_VERSION=jdk-25.0.5.1+2 on linux/amd64 and linux/arm64
+# (verified against the Docker Hub image config on 2026-12-17). That is the out-of-band Temurin
+# release fixing CVE-2026-114938 in 25.0.5+8; do not downgrade below it (see issue #376).
 
 # ---------------------------------------------------------------------------------------------
 # Stage 1: build VectolynCloud.jar from source.
-FROM eclipse-temurin:25-jdk-noble@sha256:80f67fb3d6f76e2d817d98a4cc2a9cf05f054d4e6adc5e2144bde671d722e63f AS build
+FROM eclipse-temurin:25-jdk-noble@sha256:4ddc1a8bdaf283421df5487411aff10b797ccf1e06a339041005114c8f489b5c AS build
 WORKDIR /src
 COPY . .
 # --no-daemon: one build, no background process left in the layer.
@@ -31,7 +35,7 @@ COPY --from=build /VectolynCloud.jar /VectolynCloud.jar
 
 # ---------------------------------------------------------------------------------------------
 # Stage 3: runtime.
-FROM eclipse-temurin:25-jre-noble@sha256:79bcc6c8d3bc82f9b179ce8718877a6af82f2040ef4ab88a814fcb78f76b249a AS runtime
+FROM eclipse-temurin:25-jre-noble@sha256:f3dd0838e69b881cc382237d5901e74ae3705b1056ad964b2e0e523b174fef99 AS runtime
 
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="VectolynCloud" \
