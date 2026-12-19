@@ -59,6 +59,7 @@ jobs:
             cdn.modrinth.com:443
             downloads.mariadb.org:443
             archive.mariadb.org:443
+            hasky.mariadb.org:443
             piston-meta.mojang.com:443
             piston-data.mojang.com:443
             launchermeta.mojang.com:443

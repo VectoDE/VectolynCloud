@@ -73,6 +73,7 @@ jobs:
             ppa.launchpadcontent.net:443
             downloads.mariadb.org:443
             archive.mariadb.org:443
+            hasky.mariadb.org:443
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

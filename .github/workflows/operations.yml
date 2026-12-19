@@ -665,6 +665,7 @@ jobs:
             ppa.launchpadcontent.net:443
             downloads.mariadb.org:443
             archive.mariadb.org:443
+            hasky.mariadb.org:443
             fill.papermc.io:443
             fill-data.papermc.io:443
             repo.papermc.io:443

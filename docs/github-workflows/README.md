@@ -17,22 +17,14 @@ UI. Until then this automation is **not active**.
   unmerged branches. Also enable "Automatically delete head branches"
   under Settings > General > Pull Requests.
 
-## Pending egress change: hasky.mariadb.org
+## Egress for hasky.mariadb.org
 
 `archive.mariadb.org` redirects every file to `hasky.mariadb.org` since
-November 2026. The code allowlist already permits that host; the
-harden-runner egress lists in these existing workflows still need the same
-one line added after `archive.mariadb.org:443` (the App cannot edit
-`.github/workflows/*`, see above):
-
-- `.github/workflows/managed-mariadb.yml`
-- `.github/workflows/network-smoke.yml`
-- `.github/workflows/operations.yml` (systemd job)
-- `.github/workflows/cloud-e2e-live.yml`
+November 2026. The code allowlist permits that host, and the harden-runner
+egress lists in `managed-mariadb.yml`, `network-smoke.yml`,
+`operations.yml` (systemd job) and `cloud-e2e-live.yml` carry the matching
+line after `archive.mariadb.org:443`:
 
 ```yaml
             hasky.mariadb.org:443
 ```
-
-Until then the Managed MariaDB (Linux), networkTest and systemd jobs keep
-failing at the download, because harden-runner blocks the redirect target.
