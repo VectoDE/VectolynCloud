@@ -16,3 +16,15 @@ UI. Until then this automation is **not active**.
   the default branch, protected branches, branches with an open PR, or
   unmerged branches. Also enable "Automatically delete head branches"
   under Settings > General > Pull Requests.
+
+## Egress for hasky.mariadb.org
+
+`archive.mariadb.org` redirects every file to `hasky.mariadb.org` since
+November 2026. The code allowlist permits that host, and the harden-runner
+egress lists in `managed-mariadb.yml`, `network-smoke.yml`,
+`operations.yml` (systemd job) and `cloud-e2e-live.yml` carry the matching
+line after `archive.mariadb.org:443`:
+
+```yaml
+            hasky.mariadb.org:443
+```
