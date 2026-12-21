@@ -217,6 +217,7 @@ public final class Proto {
                 varint(out, inner.size());
                 out.writeBytes(inner.toByteArray());
             }
+            default -> throw new IllegalArgumentException("unsupported type " + field.type());
         }
     }
 
