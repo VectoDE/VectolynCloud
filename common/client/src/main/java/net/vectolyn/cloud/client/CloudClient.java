@@ -589,6 +589,7 @@ public final class CloudClient implements AutoCloseable {
         }
     }
 
+    @SuppressWarnings("FutureReturnValueIgnored")
     private void answer(Connection open, int requestId, Request request) {
         dispatch(() -> {
             RequestHandler handler = handlers.get(request.channel());
@@ -614,7 +615,7 @@ public final class CloudClient implements AutoCloseable {
                 result.completeExceptionally(e);
             }
             // The callback logs its own failures and answers the peer; the derived future carries nothing more.
-            var unused = result.orTimeout(settings.requestTimeout().toMillis(), TimeUnit.MILLISECONDS)
+            result.orTimeout(settings.requestTimeout().toMillis(), TimeUnit.MILLISECONDS)
                     .whenComplete((response, error) -> {
                         Response answer = response;
                         if (error != null || response == null) {

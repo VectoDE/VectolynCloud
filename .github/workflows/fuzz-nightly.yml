@@ -17,8 +17,8 @@ name: Fuzz (nightly)
 on:
   schedule:
     - cron: '43 1 * * *'
+  # checkov:skip=CKV_GHA_7: the only input is the fuzzing time; this workflow builds no release artifact
   workflow_dispatch:
-    # checkov:skip=CKV_GHA_7: the only input is the fuzzing time; this workflow builds no release artifact
     inputs:
       max-duration:
         description: Fuzzing time per target (Jazzer duration, e.g. 30s, 10m, 1h)

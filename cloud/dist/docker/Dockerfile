@@ -16,12 +16,14 @@
 # x86_64. On arm64 the cloud falls back to H2 for managed mode (see docs/cloud/database.md).
 #
 # The pinned digests below contain JAVA_VERSION=jdk-25.0.5.1+2 on linux/amd64 and linux/arm64
-# (verified against the Docker Hub image config on 2026-12-17). That is the out-of-band Temurin
+# (verified against the Docker Hub image config on 2026-12-21). That is the out-of-band Temurin
 # release fixing CVE-2026-114938 in 25.0.5+8; do not downgrade below it (see issue #376).
+# Refreshed on 2026-12-21 for the Ubuntu noble security updates of the base image (issue #414);
+# the JDK version is unchanged.
 
 # ---------------------------------------------------------------------------------------------
 # Stage 1: build VectolynCloud.jar from source.
-FROM eclipse-temurin:25-jdk-noble@sha256:4ddc1a8bdaf283421df5487411aff10b797ccf1e06a339041005114c8f489b5c AS build
+FROM eclipse-temurin:25-jdk-noble@sha256:4b8048a40721206a8880e8cd3a6a699fb3d94be4afb5c8ff587bbd8b303149a1 AS build
 WORKDIR /src
 COPY . .
 # --no-daemon: one build, no background process left in the layer.
@@ -35,7 +37,7 @@ COPY --from=build /VectolynCloud.jar /VectolynCloud.jar
 
 # ---------------------------------------------------------------------------------------------
 # Stage 3: runtime.
-FROM eclipse-temurin:25-jre-noble@sha256:f3dd0838e69b881cc382237d5901e74ae3705b1056ad964b2e0e523b174fef99 AS runtime
+FROM eclipse-temurin:25-jre-noble@sha256:e1f573688f5faf6da5726c0edc3a52bfd8b160f512532ba3aa5a37a79d5c9ffb AS runtime
 
 ARG VERSION=dev
 LABEL org.opencontainers.image.title="VectolynCloud" \

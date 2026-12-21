@@ -26,3 +26,31 @@ licenses:
     paths:
       - "cloud/panel/web/package-lock.json"
     statement: "Optional prebuilt image libraries of sharp (@img/sharp-*), an optional dependency of Next.js for next/image. The panel frontend is a static export with images.unoptimized, so sharp is never called; npm installs only the package of the build machine, it is used at build time only and nothing of it reaches the jar or the release. LGPL-3.0-or-later is compatible with the project's GPL-3.0-or-later. Listed in docs/licenses/DEPENDENCY-LICENSES.md."
+  # Collective decision for the permissive licenses of the panel's npm dependencies (issue #414):
+  # Trivy reports every license of the lockfile, not only restricted ones. All of them are
+  # permissive and compatible with GPL-3.0-or-later, they are build-time dependencies of the
+  # static panel export, and they are listed in docs/licenses/DEPENDENCY-LICENSES.md.
+  - id: "MIT"
+    paths:
+      - "cloud/panel/web/package-lock.json"
+    statement: "Permissive license of the panel's npm dependencies (Next.js, React and their transitive packages). Compatible with GPL-3.0-or-later, build time only, listed in docs/licenses/DEPENDENCY-LICENSES.md."
+  - id: "Apache-2.0"
+    paths:
+      - "cloud/panel/web/package-lock.json"
+    statement: "Permissive license of the panel's npm dependencies (Next.js, React and their transitive packages). Compatible with GPL-3.0-or-later, build time only, listed in docs/licenses/DEPENDENCY-LICENSES.md."
+  - id: "ISC"
+    paths:
+      - "cloud/panel/web/package-lock.json"
+    statement: "Permissive license of the panel's npm dependencies (Next.js, React and their transitive packages). Compatible with GPL-3.0-or-later, build time only, listed in docs/licenses/DEPENDENCY-LICENSES.md."
+  - id: "BSD-3-Clause"
+    paths:
+      - "cloud/panel/web/package-lock.json"
+    statement: "Permissive license of the panel's npm dependencies (Next.js, React and their transitive packages). Compatible with GPL-3.0-or-later, build time only, listed in docs/licenses/DEPENDENCY-LICENSES.md."
+  - id: "0BSD"
+    paths:
+      - "cloud/panel/web/package-lock.json"
+    statement: "Permissive license of the panel's npm dependencies (Next.js, React and their transitive packages). Compatible with GPL-3.0-or-later, build time only, listed in docs/licenses/DEPENDENCY-LICENSES.md."
+  - id: "CC-BY-4.0"
+    paths:
+      - "cloud/panel/web/package-lock.json"
+    statement: "License of caniuse-lite (browser data used by the panel's npm dependencies). Attribution required, compatible with GPL-3.0-or-later, build time only, listed in docs/licenses/DEPENDENCY-LICENSES.md."

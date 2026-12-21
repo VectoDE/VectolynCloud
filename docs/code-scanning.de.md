@@ -13,7 +13,7 @@ Fund lässt die Prüfung fehlschlagen. Er wird behoben oder in der Datei des Sca
 | SonarCloud | Bugs, Schwachstellen, Hotspots, Code Smells, Abdeckung, Duplikate | `code-scanners.yml` | `sonar-project.properties`, braucht `SONAR_TOKEN` |
 | Snyk | Abhängigkeiten und Code (Snyk Code) | `code-scanners.yml` | braucht `SNYK_TOKEN` |
 | Dependency Review | neue verwundbare oder unlizenzierte Abhängigkeiten im Pull Request | `dependency-review.yml` | |
-| Secrets, Container, SBOM | gitleaks, TruffleHog, Hadolint, Trivy, Syft, Grype | `secrets-and-containers.yml` | `.gitleaks.toml`, `.hadolint.yaml` |
+| Secrets, Container, SBOM | gitleaks, TruffleHog, Hadolint, Trivy, Syft, Grype | `secrets-and-containers.yml` | `.gitleaks.toml`, `.hadolint.yaml`, `.grype.yaml`, `.trivyignore.yaml` |
 | Workflows und Infrastruktur | actionlint, zizmor, Checkov, ZAP Baseline | `static-checks.yml`, `zap-baseline.yml` | `.zap/rules.tsv` |
 
 Die Ergebnisse von CodeQL, Semgrep, OSV-Scanner, Trivy, Grype und Checkov stehen im Repository
@@ -42,3 +42,37 @@ grün mit einem Hinweis im Log. Er meldet nie einen sauberen Scan.
 
 `osv-scanner.toml` enthält die eine zugelassene Meldung (commons-lang 2.6, Testumfang, keine
 behobene Version) mit Ablaufdatum. Siehe auch [dependency-verification.de.md](dependency-verification.de.md).
+
+## Triage der Code-Scanning-Meldungen
+
+Eine Meldung wird mit der Stufe angezeigt, die das Werkzeug in seinen SARIF-Bericht geschrieben hat.
+Nur einige Werkzeuge setzen eine GitHub-Severity (`security_severity_level`), die übrigen behalten
+ihre eigenen Stufenwörter. So werden sie zugeordnet, und das bedeutet eine Entscheidung darüber:
+
+| Werkzeug | Gemeldete Stufe | Gilt als | Bedeutung |
+|---|---|---|---|
+| CodeQL, Sicherheitsabfrage | `error` (mit `security_severity_level`) | hoch oder kritisch | ein echter Code-Fund; beheben oder nur mit schriftlicher Fehlalarm-Begründung schließen |
+| CodeQL, Qualitätsabfrage | `warning` | mittel | Korrektheit oder Zuverlässigkeit; beheben oder begründen |
+| CodeQL, Qualitätsabfrage | `note` | informativ | ein Hinweis ohne Sicherheitswirkung; ein nachweislich unerreichbarer Parse darf mit der Prüfung geschlossen werden, die ihn unerreichbar macht |
+| Checkov | `warning` | mittel | Regelprüfung von Workflows und Dockerfiles; beheben oder `# checkov:skip=<ID>: <Begründung>` in der Datei ergänzen. Checkov meldet Pfade relativ zu seinem Einhängepunkt, `tf/.github/...` ist also `.github/...` im Repository |
+| OpenSSF Scorecard | `high` | Prozess-Fund | eine Repository-Einstellung oder Historie, kein Code; siehe [openssf.de.md](openssf.de.md) |
+| Grype, Trivy (Image) | CVSS der Meldung | nach CVSS | ein Paket des Basis-Images; behoben durch Erneuern des festgelegten Basis-Image-Digests |
+| Trivy (Lizenz) | `note` | informativ | eine Lizenz einer Abhängigkeit; nur über `.trivyignore.yaml` mit Begründung zugelassen |
+
+Regeln fürs Schließen (Dismiss):
+
+- Eine Meldung wird nur mit schriftlicher Begründung im Kommentar geschlossen, eine nach der anderen.
+  Kein Sammelschließen, kein stilles Schließen.
+- Die Begründung nennt, warum die Meldung nicht zutrifft (die Prüfung, die Versionsgrenze, den
+  Testumfang) oder was offen bleibt und wo es dokumentiert ist. Sie wiederholt sich, wenn dieselbe
+  Begründung für mehrere Meldungen einer Regel gilt.
+- Container-CVEs werden nicht geschlossen, solange das Basis-Image erneuert werden kann: Der
+  festgelegte Digest in `cloud/dist/docker/Dockerfile` wird aktualisiert, und der nächste Scan zeigt,
+  ob sie fort sind. Nur ein CVE ohne behobene Paketversion wird mit dem Upstream-Link geschlossen.
+- Lizenz-Meldungen werden nur für einen Pfad und eine Lizenz mit einer Begründung in
+  `.trivyignore.yaml` zugelassen. Schwachstellen-Ausnahmen stehen je Meldung in `.grype.yaml` und
+  `.trivyignore.yaml`.
+- Ein Dismiss wird erneut geprüft, wenn sich Werkzeugversion oder Code ändern; er bleibt mit seiner
+  Begründung in der Code-Scanning-Liste sichtbar.
+
+
