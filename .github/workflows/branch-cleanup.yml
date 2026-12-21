@@ -10,8 +10,8 @@ on:
     types: [closed]
   schedule:
     - cron: "43 5 * * 1"
+  # checkov:skip=CKV_GHA_7: the only input selects listing versus deleting merged branches; nothing is released from it
   workflow_dispatch:
-    # checkov:skip=CKV_GHA_7: the only input selects listing versus deleting merged branches; nothing is released from it
     inputs:
       dry_run:
         description: "Only list provably merged branches, delete nothing"
