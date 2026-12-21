@@ -35,6 +35,25 @@ public record ApiResponse(int status, byte @Nullable [] body, Map<String, String
     }
 
     /**
+     * A header as an {@code int}.
+     *
+     * @param name     the header name
+     * @param fallback the value if the header is missing or not a number
+     * @return the value
+     */
+    public int intHeader(String name, int fallback) {
+        String text = headers.get(name);
+        if (text == null) {
+            return fallback;
+        }
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
+    }
+
+    /**
      * 200 with a JSON body.
      *
      * @param value the value

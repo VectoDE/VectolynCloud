@@ -151,7 +151,7 @@ final class GrpcCalls {
         }
         ApiResponse response = routes.call(token, "GET", target.toString(), null, null);
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("total_count", Integer.parseInt(response.headers().getOrDefault("X-Total-Count", "0")));
+        result.put("total_count", response.intHeader("X-Total-Count", 0));
         String link = response.headers().get("Link");
         Matcher next = link == null ? null : NEXT.matcher(link);
         result.put("next", next != null && next.find() ? next.group(1) : "");

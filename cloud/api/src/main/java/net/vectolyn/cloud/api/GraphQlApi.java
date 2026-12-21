@@ -429,7 +429,7 @@ final class GraphQlApi {
             }
             ApiResponse response = call(env, "GET", target.toString(), null, null);
             Map<String, Object> result = new LinkedHashMap<>();
-            result.put("totalCount", Integer.parseInt(response.headers().getOrDefault("X-Total-Count", "0")));
+            result.put("totalCount", response.intHeader("X-Total-Count", 0));
             String link = response.headers().get("Link");
             Matcher next = link == null ? null : NEXT.matcher(link);
             result.put("next", next != null && next.find() ? next.group(1) : null);
